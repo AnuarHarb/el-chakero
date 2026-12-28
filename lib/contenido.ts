@@ -5,7 +5,7 @@ import {
   SEMILLA_AGENDA,
 } from "./semilla";
 import { isSupabaseConfigured } from "./supabase/config";
-import { createClient } from "./supabase/server";
+import { createPublicClient } from "./supabase/public";
 import type {
   EventoAgenda,
   FotoPublica,
@@ -80,7 +80,7 @@ function mapearPiezaPublica(
 }
 
 async function cargarFuentesPublicasPorPieza(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  supabase: ReturnType<typeof createPublicClient>,
   piezaIds: string[],
 ): Promise<Map<string, FuentePublica[]>> {
   const mapa = new Map<string, FuentePublica[]>();
@@ -109,7 +109,7 @@ async function cargarFuentesPublicasPorPieza(
 }
 
 async function enriquecerPiezas(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  supabase: ReturnType<typeof createPublicClient>,
   filas: PiezaDb[],
 ): Promise<PiezaPublica[]> {
   const ids = filas.map((fila) => fila.id);
@@ -214,7 +214,7 @@ export async function cargarPortada(): Promise<Portada> {
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const [{ data: piezas, error: errorPiezas }, { data: agenda, error: errorAgenda }] =
       await Promise.all([
         supabase
@@ -260,7 +260,7 @@ export async function cargarPiezasDeSeccion(
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("piezas")
       .select(PIEZA_PUBLICA)
@@ -292,7 +292,7 @@ export async function cargarPieza(
     return piezaSemilla(seccion, slug);
   }
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("piezas")
     .select(PIEZA_PUBLICA)
@@ -315,7 +315,7 @@ export async function cargarPregones(): Promise<PiezaPublica[]> {
     return piezasSemillaPublicadas().filter((pieza) => pieza.audio_url);
   }
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data } = await supabase
     .from("piezas")
     .select(PIEZA_PUBLICA)
@@ -340,7 +340,7 @@ export async function cargarAgenda(): Promise<{
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("agenda")
       .select("id, fecha, hora, que, donde, convoca")
@@ -371,7 +371,7 @@ export async function cargarPiezasIndiceSeo(): Promise<PiezaIndiceSeo[]> {
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("piezas")
       .select(
