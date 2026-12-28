@@ -91,6 +91,7 @@ export type PiezaPublica = {
   cita?: { texto: string; fuente?: string } | null;
   galeria?: FotoPublica[] | null;
   semilla?: boolean;
+  actualizado_en?: string | null;
 };
 
 export type EventoAgenda = {

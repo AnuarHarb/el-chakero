@@ -3,10 +3,13 @@ import { EnlaceCanal } from "@/components/EnlaceCanal";
 import { PaginaFija } from "@/components/PaginaFija";
 import { CORREO_NOTICIAS } from "@/lib/site";
 
-export const metadata = {
+import { metadatosRuta } from "@/lib/seo";
+
+export const metadata = metadatosRuta({
   title: "Contacto",
   description: "Canal de WhatsApp y correo de El Chakero.",
-};
+  path: "/contacto/",
+});
 
 export default function Contacto() {
   return (

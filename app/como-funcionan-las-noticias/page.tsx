@@ -3,11 +3,14 @@ import { EnlaceCanal } from "@/components/EnlaceCanal";
 import { PaginaFija } from "@/components/PaginaFija";
 import { CORREO_NOTICIAS } from "@/lib/site";
 
-export const metadata = {
+import { metadatosRuta } from "@/lib/seo";
+
+export const metadata = metadatosRuta({
   title: "Cómo funcionan las noticias",
   description:
     "Quién escribe, quién aprueba y quién publica en El Chakero. Quien escribe no publica lo suyo.",
-};
+  path: "/como-funcionan-las-noticias/",
+});
 
 export default function ComoFuncionan() {
   return (

@@ -3,12 +3,19 @@ import { BloqueAudio } from "@/components/BloqueAudio";
 import { Cita } from "@/components/Cita";
 import { CuerpoPieza } from "@/components/CuerpoPieza";
 import { EtiquetaSeccion, nombreSeccion } from "@/components/EtiquetaSeccion";
+import { JsonLd } from "@/components/JsonLd";
 import { LlamadoWhatsApp } from "@/components/LlamadoWhatsApp";
 import { SitioShell } from "@/components/SitioShell";
-import { cargarPieza } from "@/lib/contenido";
+import { cargarPieza, cargarSlugsPiezasPublicadas } from "@/lib/contenido";
 import { fechaCorta } from "@/lib/fecha";
 import { SEMILLA_PIEZAS } from "@/lib/semilla";
+import {
+  jsonLdBreadcrumbArticulo,
+  jsonLdNewsArticle,
+  metadatosArticulo,
+} from "@/lib/seo";
 import { esSeccion } from "@/lib/site";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Metadata } from "next";
 
 type Props = {
@@ -16,6 +23,9 @@ type Props = {
 };
 
 export async function generateStaticParams() {
+  if (isSupabaseConfigured()) {
+    return cargarSlugsPiezasPublicadas();
+  }
   return SEMILLA_PIEZAS.filter((pieza) => pieza.slug).map((pieza) => ({
     seccion: pieza.seccion,
     slug: pieza.slug as string,
@@ -31,15 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!pieza) {
     return { title: "No está" };
   }
-  return {
-    title: pieza.titulo,
-    description: pieza.entradilla ?? undefined,
-    openGraph: {
-      title: pieza.titulo,
-      description: pieza.entradilla ?? undefined,
-      images: pieza.foto_url ? [{ url: pieza.foto_url }] : undefined,
-    },
-  };
+  return metadatosArticulo(pieza, seccion, slug);
 }
 
 export default async function Articulo({ params }: Props) {
@@ -53,8 +55,14 @@ export default async function Articulo({ params }: Props) {
     notFound();
   }
 
+  const jsonLd =
+    pieza.estado === "publicada"
+      ? [jsonLdNewsArticle(pieza, seccion, slug), jsonLdBreadcrumbArticulo(pieza, seccion, slug)]
+      : [jsonLdBreadcrumbArticulo(pieza, seccion, slug)];
+
   return (
     <SitioShell seccionActiva={seccion}>
+      <JsonLd data={jsonLd} />
       <main>
         <article className="doc bloque articulo">
           <EtiquetaSeccion seccion={pieza.seccion} formato={pieza.formato} />
@@ -63,7 +71,12 @@ export default async function Articulo({ params }: Props) {
           <p className="meta">
             {pieza.autor?.nombre ? `Por ${pieza.autor.nombre} · ` : ""}
             {nombreSeccion(pieza.seccion)}
-            {pieza.fecha_publicacion ? ` · ${fechaCorta(pieza.fecha_publicacion)}` : ""}
+            {pieza.fecha_publicacion ? (
+              <>
+                {" · "}
+                <time dateTime={pieza.fecha_publicacion}>{fechaCorta(pieza.fecha_publicacion)}</time>
+              </>
+            ) : null}
             {pieza.duracion ? ` · Escúchalo en ${pieza.duracion}` : ""}
           </p>
           {pieza.estado === "retirada" ? (

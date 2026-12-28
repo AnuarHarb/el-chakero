@@ -2,11 +2,14 @@ import { EnlaceCanal } from "@/components/EnlaceCanal";
 import { PaginaFija } from "@/components/PaginaFija";
 import { CORREO_NOTICIAS, LLAMADO_PREGON } from "@/lib/site";
 
-export const metadata = {
+import { metadatosRuta } from "@/lib/seo";
+
+export const metadata = metadatosRuta({
   title: "Quiénes somos",
   description:
     "El Chakero es el medio de San Basilio de Palenque. Las noticias se oyen antes de leerse.",
-};
+  path: "/quienes-somos/",
+});
 
 export default function QuienesSomos() {
   return (

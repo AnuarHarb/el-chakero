@@ -15,7 +15,14 @@ import type {
 } from "./supabase/tipos";
 
 const PIEZA_PUBLICA =
-  "id, slug, titulo, seccion, formato, entradilla, cuerpo, foto_url, pie_foto, audio_url, duracion, transparencia, fecha_publicacion, estado, motivo_retiro, cita_texto, cita_fuente, galeria, autor:perfiles!piezas_autor_id_fkey(nombre)";
+  "id, slug, titulo, seccion, formato, entradilla, cuerpo, foto_url, pie_foto, audio_url, duracion, transparencia, fecha_publicacion, actualizado_en, estado, motivo_retiro, cita_texto, cita_fuente, galeria, autor:perfiles!piezas_autor_id_fkey(nombre)";
+
+export type PiezaIndiceSeo = Pick<
+  PiezaPublica,
+  "slug" | "seccion" | "titulo" | "entradilla" | "foto_url" | "fecha_publicacion" | "actualizado_en"
+> & {
+  slug: string;
+};
 
 type PiezaDb = PiezaPublica & {
   cita_texto?: string | null;
@@ -149,6 +156,13 @@ function portadaSemilla(supabaseListo: boolean): Portada {
   });
 }
 
+function portadaSinSemilla(supabaseListo: boolean): Portada {
+  return armarPortada([], [], {
+    supabaseListo,
+    usandoSemilla: false,
+  });
+}
+
 export async function cargarPortada(): Promise<Portada> {
   const supabaseListo = isSupabaseConfigured();
 
@@ -174,23 +188,24 @@ export async function cargarPortada(): Promise<Portada> {
           .limit(5),
       ]);
 
-    if (errorPiezas || errorAgenda) {
-      return portadaSemilla(true);
+    if (errorPiezas) {
+      return portadaSinSemilla(true);
     }
 
     const filas = (piezas ?? []) as unknown as PiezaDb[];
     if (filas.length === 0) {
-      return portadaSemilla(true);
+      return portadaSinSemilla(true);
     }
 
     const lista = await enriquecerPiezas(supabase, filas);
+    const eventos = errorAgenda ? [] : ((agenda ?? []) as EventoAgenda[]);
 
-    return armarPortada(lista, (agenda ?? []) as EventoAgenda[], {
+    return armarPortada(lista, eventos, {
       supabaseListo: true,
       usandoSemilla: false,
     });
   } catch {
-    return portadaSemilla(true);
+    return portadaSinSemilla(true);
   }
 }
 
@@ -211,18 +226,18 @@ export async function cargarPiezasDeSeccion(
       .order("fecha_publicacion", { ascending: false });
 
     if (error) {
-      return { piezas: piezasSemillaDeSeccion(seccion), usandoSemilla: true };
+      return { piezas: [], usandoSemilla: false };
     }
 
     const filas = (data ?? []) as unknown as PiezaDb[];
     if (filas.length === 0) {
-      return { piezas: piezasSemillaDeSeccion(seccion), usandoSemilla: true };
+      return { piezas: [], usandoSemilla: false };
     }
 
     const lista = await enriquecerPiezas(supabase, filas);
     return { piezas: lista, usandoSemilla: false };
   } catch {
-    return { piezas: piezasSemillaDeSeccion(seccion), usandoSemilla: true };
+    return { piezas: [], usandoSemilla: false };
   }
 }
 
@@ -249,7 +264,7 @@ export async function cargarPieza(
     return pieza;
   }
 
-  return piezaSemilla(seccion, slug);
+  return null;
 }
 
 export async function cargarPregones(): Promise<PiezaPublica[]> {
@@ -267,7 +282,7 @@ export async function cargarPregones(): Promise<PiezaPublica[]> {
 
   const filas = (data ?? []) as unknown as PiezaDb[];
   if (filas.length === 0) {
-    return piezasSemillaPublicadas().filter((pieza) => pieza.audio_url);
+    return [];
   }
 
   return enriquecerPiezas(supabase, filas);
@@ -288,14 +303,52 @@ export async function cargarAgenda(): Promise<{
       .select("id, fecha, hora, que, donde, convoca")
       .order("fecha", { ascending: true });
     if (error) {
-      return { eventos: SEMILLA_AGENDA, usandoSemilla: true };
+      return { eventos: [], usandoSemilla: false };
     }
     const eventos = (data ?? []) as EventoAgenda[];
-    if (eventos.length === 0) {
-      return { eventos: SEMILLA_AGENDA, usandoSemilla: true };
-    }
     return { eventos, usandoSemilla: false };
   } catch {
-    return { eventos: SEMILLA_AGENDA, usandoSemilla: true };
+    return { eventos: [], usandoSemilla: false };
   }
+}
+
+export async function cargarPiezasIndiceSeo(): Promise<PiezaIndiceSeo[]> {
+  if (!isSupabaseConfigured()) {
+    return piezasSemillaPublicadas()
+      .filter((p): p is PiezaPublica & { slug: string } => Boolean(p.slug))
+      .map((p) => ({
+        slug: p.slug as string,
+        seccion: p.seccion,
+        titulo: p.titulo,
+        entradilla: p.entradilla,
+        foto_url: p.foto_url,
+        fecha_publicacion: p.fecha_publicacion,
+        actualizado_en: p.fecha_publicacion,
+      }));
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("piezas")
+      .select(
+        "slug, seccion, titulo, entradilla, foto_url, fecha_publicacion, actualizado_en",
+      )
+      .eq("estado", "publicada")
+      .not("slug", "is", null)
+      .order("fecha_publicacion", { ascending: false });
+
+    if (error || !data) return [];
+
+    return (data as PiezaIndiceSeo[]).filter((p) => Boolean(p.slug?.trim()));
+  } catch {
+    return [];
+  }
+}
+
+export async function cargarSlugsPiezasPublicadas(): Promise<
+  { seccion: Seccion; slug: string }[]
+> {
+  const piezas = await cargarPiezasIndiceSeo();
+  return piezas.map((p) => ({ seccion: p.seccion, slug: p.slug }));
 }
