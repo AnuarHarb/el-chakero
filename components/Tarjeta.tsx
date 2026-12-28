@@ -12,24 +12,28 @@ export function Tarjeta({ pieza }: Props) {
 
   return (
     <article className={`tarjeta ${pieza.seccion}`}>
-      <EtiquetaSeccion seccion={pieza.seccion} formato={pieza.formato} />
-      <div className="img">
-        {pieza.foto_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={pieza.foto_url} alt={pieza.pie_foto ?? pieza.titulo} />
-        ) : null}
-      </div>
-      <h3>
-        <Link href={href}>{pieza.titulo}</Link>
-      </h3>
-      {pieza.entradilla ? <p>{pieza.entradilla}</p> : null}
-      {pieza.fecha_publicacion ? (
-        <p className="meta">
-          <time dateTime={pieza.fecha_publicacion}>
-            {fechaCorta(pieza.fecha_publicacion)}
-          </time>
-        </p>
-      ) : null}
+      <Link href={href} className="tarjeta-enlace">
+        <EtiquetaSeccion seccion={pieza.seccion} formato={pieza.formato} />
+        <div className="img">
+          {pieza.foto_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={pieza.foto_url} alt={pieza.pie_foto ?? pieza.titulo} />
+          ) : null}
+        </div>
+        <h3>{pieza.titulo}</h3>
+        {pieza.entradilla ? <p className="tarjeta-entradilla">{pieza.entradilla}</p> : null}
+        {pieza.fecha_publicacion ? (
+          <p className="meta tarjeta-pie">
+            <time dateTime={pieza.fecha_publicacion}>
+              {fechaCorta(pieza.fecha_publicacion)}
+            </time>
+          </p>
+        ) : (
+          <p className="meta tarjeta-pie" aria-hidden="true">
+            &nbsp;
+          </p>
+        )}
+      </Link>
     </article>
   );
 }

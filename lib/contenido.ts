@@ -128,6 +128,39 @@ export type Portada = {
   usandoSemilla: boolean;
 };
 
+function evitarFotosConsecutivas(piezas: PiezaPublica[]): PiezaPublica[] {
+  const lista = [...piezas];
+  for (let i = 1; i < lista.length; i += 1) {
+    const fotoAnterior = lista[i - 1]?.foto_url?.trim();
+    const fotoActual = lista[i]?.foto_url?.trim();
+    if (!fotoAnterior || !fotoActual || fotoAnterior !== fotoActual) continue;
+
+    const otroIndice = lista.findIndex(
+      (pieza, indice) =>
+        indice > i && pieza.foto_url?.trim() && pieza.foto_url.trim() !== fotoAnterior,
+    );
+    if (otroIndice > i) {
+      const temporal = lista[i];
+      lista[i] = lista[otroIndice];
+      lista[otroIndice] = temporal;
+    }
+  }
+  return lista;
+}
+
+function ordenarTarjetasPortada(
+  candidatas: PiezaPublica[],
+  bloqueados: { ids: Set<string>; fotos: Set<string> },
+): PiezaPublica[] {
+  const filtradas = candidatas.filter((pieza) => {
+    if (bloqueados.ids.has(pieza.id)) return false;
+    const foto = pieza.foto_url?.trim();
+    if (foto && bloqueados.fotos.has(foto)) return false;
+    return true;
+  });
+  return evitarFotosConsecutivas(filtradas).slice(0, 8);
+}
+
 function armarPortada(
   piezas: PiezaPublica[],
   agenda: EventoAgenda[],
@@ -139,10 +172,20 @@ function armarPortada(
     null;
   const resto = piezas.filter((pieza) => pieza.id !== pregon?.id);
   const gente = resto.find((pieza) => pieza.seccion === "gente") ?? null;
+  const tarjetasBrutas = resto.filter((pieza) => pieza.id !== gente?.id);
+
+  const bloqueados = {
+    ids: new Set<string>(),
+    fotos: new Set<string>(),
+  };
+  if (pregon?.id) bloqueados.ids.add(pregon.id);
+  if (gente?.id) bloqueados.ids.add(gente.id);
+  if (pregon?.foto_url?.trim()) bloqueados.fotos.add(pregon.foto_url.trim());
+  if (gente?.foto_url?.trim()) bloqueados.fotos.add(gente.foto_url.trim());
 
   return {
     pregon,
-    tarjetas: resto.filter((pieza) => pieza.id !== gente?.id).slice(0, 8),
+    tarjetas: ordenarTarjetasPortada(tarjetasBrutas, bloqueados),
     gente,
     agenda,
     ...extras,
