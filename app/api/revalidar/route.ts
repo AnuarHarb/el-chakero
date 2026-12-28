@@ -1,5 +1,5 @@
-import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { revalidarSitioPorPieza } from "@/lib/revalidar-sitio";
 import { supabaseServiceRoleKey } from "@/lib/supabase/config";
 
 export async function POST(request: Request) {
@@ -17,16 +17,11 @@ export async function POST(request: Request) {
     cuerpo = {};
   }
 
-  revalidatePath("/");
-  if (cuerpo.seccion) {
-    revalidatePath(`/${cuerpo.seccion}/`);
-    if (cuerpo.slug) {
-      revalidatePath(`/${cuerpo.seccion}/${cuerpo.slug}/`);
-    }
-  }
-  if (cuerpo.portada !== false) {
-    revalidatePath("/pregon/");
-  }
+  revalidarSitioPorPieza({
+    seccion: cuerpo.seccion,
+    slug: cuerpo.slug,
+    portada: cuerpo.portada,
+  });
 
   return NextResponse.json({ ok: true });
 }

@@ -22,6 +22,9 @@ type Props = {
   params: Promise<{ seccion: string; slug: string }>;
 };
 
+/** Misma ventana que portada y secciones: contenido fresco sin redeploy. */
+export const revalidate = 120;
+
 export async function generateStaticParams() {
   if (isSupabaseConfigured()) {
     return cargarSlugsPiezasPublicadas();
