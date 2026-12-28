@@ -1,3 +1,6 @@
+import { BloqueParticipacion } from "@/components/BloqueParticipacion";
+import { ModuloAgendaVacia } from "@/components/ModuloAgendaVacia";
+import { Kombilesa } from "@/components/Kombilesa";
 import { LlamadoWhatsApp } from "@/components/LlamadoWhatsApp";
 import { Pregon } from "@/components/Pregon";
 import { SitioShell } from "@/components/SitioShell";
@@ -9,15 +12,16 @@ export const revalidate = 120;
 
 export default async function Portada() {
   const { pregon, tarjetas, gente, agenda } = await cargarPortada();
+  const sinAgenda = agenda.length === 0;
 
   return (
     <SitioShell seccionActiva="portada">
       <main>
-        <Pregon pieza={pregon} />
+        <Pregon pieza={pregon} titularComoH1 />
 
         <div className="doc">
-          <section className="bloque" aria-labelledby="recientes">
-            <h2 id="recientes" className="ui" style={{ fontSize: "var(--t-21)" }}>
+          <section className="bloque bloque-recientes" aria-labelledby="recientes">
+            <h2 id="recientes" className="ui titulo-bloque">
               Lo reciente
             </h2>
             {tarjetas.length === 0 ? (
@@ -34,31 +38,31 @@ export default async function Portada() {
             )}
           </section>
 
-          <section className="bloque rejilla-gente" aria-labelledby="gente-agenda">
-            <div>
-              <h2 id="gente-agenda" className="ui" style={{ fontSize: "var(--t-21)" }}>
+          <BloqueParticipacion />
+
+          <section
+            className={`bloque rejilla-gente${sinAgenda ? " rejilla-gente--ancho-completo" : ""}`}
+            aria-labelledby="gente-agenda"
+          >
+            <div className="kombilesa-bloque">
+              <h2 id="gente-agenda" className="ui titulo-bloque">
                 <span lang="pal">Kombilesa</span>
               </h2>
-              <p className="meta">un vecino cada semana</p>
+              <p className="meta kombilesa-subtitulo">El vecino de esta semana</p>
               {gente ? (
-                <Tarjeta pieza={gente} />
+                <Kombilesa pieza={gente} />
               ) : (
                 <div className="vacio">
                   <h3>Esta semana no hay perfil</h3>
                   <p>Aquí va una persona de Palenque: foto y una cita.</p>
                 </div>
               )}
+              {sinAgenda ? <ModuloAgendaVacia /> : null}
             </div>
-            <aside>
-              <h2 className="ui" style={{ fontSize: "var(--t-21)" }}>
-                Agenda
-              </h2>
-              {agenda.length === 0 ? (
-                <div className="vacio">
-                  <p>No hay fechas próximas en la agenda.</p>
-                </div>
-              ) : (
-                <ol>
+            {!sinAgenda ? (
+              <aside className="agenda-portada">
+                <h2 className="ui titulo-bloque">Agenda</h2>
+                <ol className="agenda-lista">
                   {agenda.map((evento) => (
                     <li key={evento.id}>
                       <strong>{evento.que}</strong>
@@ -68,8 +72,8 @@ export default async function Portada() {
                     </li>
                   ))}
                 </ol>
-              )}
-            </aside>
+              </aside>
+            ) : null}
           </section>
 
           {tarjetas.length > 3 ? (
