@@ -75,6 +75,17 @@ const camposOpcionales = {
   audio_url: z.string().optional().describe("URL del pregón en audio (mpeg)"),
   duracion: z.string().optional().describe("Duración del audio, p. ej. 1:12"),
   motivo_retiro: z.string().optional().describe("Motivo visible si se va a retirar"),
+  cita_texto: z.string().optional().describe("Cita destacada en el cuerpo"),
+  cita_fuente: z.string().optional().describe("Atribución de la cita"),
+  galeria: z
+    .array(
+      z.object({
+        url: z.string().min(1),
+        pie: z.string().optional(),
+      }),
+    )
+    .optional()
+    .describe("Fotos extra con URL y pie opcional"),
 };
 
 export function crearServidor(): McpServer {

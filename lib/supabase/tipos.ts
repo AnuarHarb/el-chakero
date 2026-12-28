@@ -42,13 +42,32 @@ export type Perfil = {
 };
 
 export type FuentePublica = {
+  id?: string;
   texto: string;
-  url: string;
+  url?: string | null;
+  fecha?: string | null;
 };
 
 export type FotoPublica = {
   url: string;
-  pie: string;
+  pie?: string;
+};
+
+export type FuentePieza = {
+  id: string;
+  pieza_id: string;
+  descripcion: string;
+  url: string | null;
+  fecha: string | null;
+  orden: number;
+  publica: boolean;
+  verificada_por_segunda_via: boolean;
+  creado_en?: string;
+};
+
+export type FotoGaleria = {
+  url: string;
+  pie?: string;
 };
 
 export type PiezaPublica = {
@@ -68,7 +87,6 @@ export type PiezaPublica = {
   estado: EstadoPieza;
   motivo_retiro: string | null;
   autor: { nombre: string } | null;
-  /** Solo semilla en código. La tabla `piezas` no tiene estas columnas. */
   fuentes?: FuentePublica[] | null;
   cita?: { texto: string; fuente?: string } | null;
   galeria?: FotoPublica[] | null;
@@ -138,6 +156,9 @@ export type Pieza = {
   estado: EstadoPieza;
   vinculo: boolean;
   transparencia: string | null;
+  cita_texto: string | null;
+  cita_fuente: string | null;
+  galeria: FotoGaleria[];
   actualizado_en: string;
 };
 

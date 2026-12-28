@@ -7,6 +7,7 @@ import { sesionEquipo } from "@/lib/admin/sesion";
 import { createClient } from "@/lib/supabase/server";
 import {
   ETIQUETA_ESTADO,
+  type FuentePieza,
   type Pieza,
 } from "@/lib/supabase/tipos";
 
@@ -16,7 +17,7 @@ const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const COLUMNAS_PIEZA =
-  "id, titulo, seccion, formato, entradilla, cuerpo, foto_url, pie_foto, audio_url, duracion, autor_id, estado, vinculo, transparencia, actualizado_en";
+  "id, titulo, seccion, formato, entradilla, cuerpo, foto_url, pie_foto, audio_url, duracion, autor_id, estado, vinculo, transparencia, cita_texto, cita_fuente, galeria, actualizado_en";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -45,6 +46,16 @@ export default async function PiezaEditar({ params }: Props) {
     notFound();
   }
 
+  const { data: fuentes } = await supabase
+    .from("fuentes")
+    .select(
+      "id, pieza_id, descripcion, url, fecha, orden, publica, verificada_por_segunda_via, creado_en",
+    )
+    .eq("pieza_id", id)
+    .order("orden", { ascending: true });
+
+  const listaFuentes = (fuentes ?? []) as FuentePieza[];
+
   return (
     <main>
       <p>
@@ -55,7 +66,12 @@ export default async function PiezaEditar({ params }: Props) {
         Estado: {ETIQUETA_ESTADO[pieza.estado]}. Los cambios de estado van por{" "}
         <code>cambiar_estado</code>.
       </p>
-      <FormularioPieza pieza={pieza} userId={userId} rol={rol} />
+      <FormularioPieza
+        pieza={pieza}
+        fuentesIniciales={listaFuentes}
+        userId={userId}
+        rol={rol}
+      />
     </main>
   );
 }

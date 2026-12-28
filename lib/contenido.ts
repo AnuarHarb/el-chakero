@@ -6,10 +6,111 @@ import {
 } from "./semilla";
 import { isSupabaseConfigured } from "./supabase/config";
 import { createClient } from "./supabase/server";
-import type { EventoAgenda, PiezaPublica, Seccion } from "./supabase/tipos";
+import type {
+  EventoAgenda,
+  FotoPublica,
+  FuentePublica,
+  PiezaPublica,
+  Seccion,
+} from "./supabase/tipos";
 
 const PIEZA_PUBLICA =
-  "id, slug, titulo, seccion, formato, entradilla, cuerpo, foto_url, pie_foto, audio_url, duracion, transparencia, fecha_publicacion, estado, motivo_retiro, autor:perfiles!piezas_autor_id_fkey(nombre)";
+  "id, slug, titulo, seccion, formato, entradilla, cuerpo, foto_url, pie_foto, audio_url, duracion, transparencia, fecha_publicacion, estado, motivo_retiro, cita_texto, cita_fuente, galeria, autor:perfiles!piezas_autor_id_fkey(nombre)";
+
+type PiezaDb = PiezaPublica & {
+  cita_texto?: string | null;
+  cita_fuente?: string | null;
+  galeria?: unknown;
+};
+
+type FuenteDb = {
+  id: string;
+  pieza_id: string;
+  texto: string;
+  url: string | null;
+  fecha: string | null;
+  orden: number;
+};
+
+function normalizarGaleria(valor: unknown): FotoPublica[] {
+  if (!Array.isArray(valor)) return [];
+  return valor
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const url = "url" in item && typeof item.url === "string" ? item.url.trim() : "";
+      if (!url) return null;
+      const pie =
+        "pie" in item && typeof item.pie === "string" ? item.pie.trim() : "";
+      return pie ? { url, pie } : { url };
+    })
+    .filter((foto): foto is FotoPublica => foto !== null);
+}
+
+function mapearPiezaPublica(
+  fila: PiezaDb,
+  fuentes?: FuentePublica[] | null,
+): PiezaPublica {
+  const {
+    cita_texto: citaTexto,
+    cita_fuente: citaFuente,
+    galeria: galeriaCruda,
+    ...resto
+  } = fila;
+
+  const cita = citaTexto?.trim()
+    ? {
+        texto: citaTexto.trim(),
+        fuente: citaFuente?.trim() || undefined,
+      }
+    : null;
+
+  return {
+    ...resto,
+    cita,
+    galeria: normalizarGaleria(galeriaCruda),
+    fuentes: fuentes ?? undefined,
+  };
+}
+
+async function cargarFuentesPublicasPorPieza(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  piezaIds: string[],
+): Promise<Map<string, FuentePublica[]>> {
+  const mapa = new Map<string, FuentePublica[]>();
+  if (piezaIds.length === 0) return mapa;
+
+  const { data, error } = await supabase
+    .from("fuentes_publicas")
+    .select("id, pieza_id, texto, url, fecha, orden")
+    .in("pieza_id", piezaIds)
+    .order("orden", { ascending: true });
+
+  if (error || !data) return mapa;
+
+  for (const fila of data as FuenteDb[]) {
+    const lista = mapa.get(fila.pieza_id) ?? [];
+    lista.push({
+      id: fila.id,
+      texto: fila.texto,
+      url: fila.url,
+      fecha: fila.fecha,
+    });
+    mapa.set(fila.pieza_id, lista);
+  }
+
+  return mapa;
+}
+
+async function enriquecerPiezas(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  filas: PiezaDb[],
+): Promise<PiezaPublica[]> {
+  const ids = filas.map((fila) => fila.id);
+  const fuentesPorPieza = await cargarFuentesPublicasPorPieza(supabase, ids);
+  return filas.map((fila) =>
+    mapearPiezaPublica(fila, fuentesPorPieza.get(fila.id) ?? []),
+  );
+}
 
 export type Portada = {
   pregon: PiezaPublica | null;
@@ -77,10 +178,12 @@ export async function cargarPortada(): Promise<Portada> {
       return portadaSemilla(true);
     }
 
-    const lista = (piezas ?? []) as unknown as PiezaPublica[];
-    if (lista.length === 0) {
+    const filas = (piezas ?? []) as unknown as PiezaDb[];
+    if (filas.length === 0) {
       return portadaSemilla(true);
     }
+
+    const lista = await enriquecerPiezas(supabase, filas);
 
     return armarPortada(lista, (agenda ?? []) as EventoAgenda[], {
       supabaseListo: true,
@@ -111,11 +214,12 @@ export async function cargarPiezasDeSeccion(
       return { piezas: piezasSemillaDeSeccion(seccion), usandoSemilla: true };
     }
 
-    const lista = (data ?? []) as unknown as PiezaPublica[];
-    if (lista.length === 0) {
+    const filas = (data ?? []) as unknown as PiezaDb[];
+    if (filas.length === 0) {
       return { piezas: piezasSemillaDeSeccion(seccion), usandoSemilla: true };
     }
 
+    const lista = await enriquecerPiezas(supabase, filas);
     return { piezas: lista, usandoSemilla: false };
   } catch {
     return { piezas: piezasSemillaDeSeccion(seccion), usandoSemilla: true };
@@ -140,7 +244,9 @@ export async function cargarPieza(
     .maybeSingle();
 
   if (data) {
-    return data as unknown as PiezaPublica;
+    const fila = data as unknown as PiezaDb;
+    const [pieza] = await enriquecerPiezas(supabase, [fila]);
+    return pieza;
   }
 
   return piezaSemilla(seccion, slug);
@@ -159,12 +265,12 @@ export async function cargarPregones(): Promise<PiezaPublica[]> {
     .not("audio_url", "is", null)
     .order("fecha_publicacion", { ascending: false });
 
-  const lista = (data ?? []) as unknown as PiezaPublica[];
-  if (lista.length === 0) {
+  const filas = (data ?? []) as unknown as PiezaDb[];
+  if (filas.length === 0) {
     return piezasSemillaPublicadas().filter((pieza) => pieza.audio_url);
   }
 
-  return lista;
+  return enriquecerPiezas(supabase, filas);
 }
 
 export async function cargarAgenda(): Promise<{

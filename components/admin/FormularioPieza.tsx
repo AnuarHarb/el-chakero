@@ -19,6 +19,8 @@ import {
   ETIQUETA_FORMATO,
   FORMATOS_FORMULARIO,
   type Formato,
+  type FotoGaleria,
+  type FuentePieza,
   type Pieza,
   type Rol,
   type Seccion,
@@ -26,9 +28,49 @@ import {
 
 type Props = {
   pieza?: Pieza | null;
+  fuentesIniciales?: FuentePieza[];
   userId: string;
   rol: Rol;
 };
+
+type FuenteFormulario = {
+  clave: string;
+  id: string | null;
+  descripcion: string;
+  url: string;
+  fecha: string;
+  orden: number;
+  publica: boolean;
+  verificada_por_segunda_via: boolean;
+};
+
+function nuevaClaveFuente() {
+  return crypto.randomUUID();
+}
+
+function fuentesDesdeDb(fuentes: FuentePieza[] | undefined): FuenteFormulario[] {
+  if (!fuentes?.length) return [];
+  return fuentes.map((fuente) => ({
+    clave: fuente.id,
+    id: fuente.id,
+    descripcion: fuente.descripcion,
+    url: fuente.url ?? "",
+    fecha: fuente.fecha ?? "",
+    orden: fuente.orden,
+    publica: fuente.publica,
+    verificada_por_segunda_via: fuente.verificada_por_segunda_via,
+  }));
+}
+
+function galeriaDesdePieza(pieza?: Pieza | null): FotoGaleria[] {
+  if (!pieza?.galeria || !Array.isArray(pieza.galeria)) return [];
+  return pieza.galeria
+    .map((foto) => ({
+      url: typeof foto.url === "string" ? foto.url : "",
+      pie: typeof foto.pie === "string" ? foto.pie : "",
+    }))
+    .filter((foto) => foto.url.trim() !== "");
+}
 
 type Destino = "idea" | "borrador" | "guardar" | "en_revision";
 
@@ -115,7 +157,12 @@ function destinoDelEvento(evento: FormEvent<HTMLFormElement>): Destino {
   return "borrador";
 }
 
-export function FormularioPieza({ pieza, userId, rol }: Props) {
+export function FormularioPieza({
+  pieza,
+  fuentesIniciales,
+  userId,
+  rol,
+}: Props) {
   const router = useRouter();
   const esNueva = !pieza;
   const readonly = pieza ? !puedeEditarPieza(rol, userId, pieza) : false;
@@ -129,6 +176,14 @@ export function FormularioPieza({ pieza, userId, rol }: Props) {
   const [vinculo, setVinculo] = useState(pieza?.vinculo ?? false);
   const [transparencia, setTransparencia] = useState(
     pieza?.transparencia ?? "",
+  );
+  const [citaTexto, setCitaTexto] = useState(pieza?.cita_texto ?? "");
+  const [citaFuente, setCitaFuente] = useState(pieza?.cita_fuente ?? "");
+  const [galeria, setGaleria] = useState<FotoGaleria[]>(() =>
+    galeriaDesdePieza(pieza),
+  );
+  const [fuentes, setFuentes] = useState<FuenteFormulario[]>(() =>
+    fuentesDesdeDb(fuentesIniciales),
   );
   const [fotoUrl, setFotoUrl] = useState<string | null>(pieza?.foto_url ?? null);
   const [audioUrl, setAudioUrl] = useState<string | null>(
@@ -197,6 +252,96 @@ export function FormularioPieza({ pieza, userId, rol }: Props) {
     }
     setFotoFile(file);
     setFotoPreview(URL.createObjectURL(file));
+  }
+
+  function agregarFuente() {
+    const orden =
+      fuentes.reduce((maximo, fuente) => Math.max(maximo, fuente.orden), -1) + 1;
+    setFuentes((lista) => [
+      ...lista,
+      {
+        clave: nuevaClaveFuente(),
+        id: null,
+        descripcion: "",
+        url: "",
+        fecha: "",
+        orden,
+        publica: true,
+        verificada_por_segunda_via: false,
+      },
+    ]);
+  }
+
+  function quitarFuente(clave: string) {
+    setFuentes((lista) => lista.filter((fuente) => fuente.clave !== clave));
+  }
+
+  function actualizarFuente(
+    clave: string,
+    cambios: Partial<Omit<FuenteFormulario, "clave" | "id">>,
+  ) {
+    setFuentes((lista) =>
+      lista.map((fuente) =>
+        fuente.clave === clave ? { ...fuente, ...cambios } : fuente,
+      ),
+    );
+  }
+
+  function agregarFotoGaleria() {
+    setGaleria((lista) => [...lista, { url: "", pie: "" }]);
+  }
+
+  function quitarFotoGaleria(indice: number) {
+    setGaleria((lista) => lista.filter((_, i) => i !== indice));
+  }
+
+  function actualizarFotoGaleria(
+    indice: number,
+    campo: "url" | "pie",
+    valor: string,
+  ) {
+    setGaleria((lista) =>
+      lista.map((foto, i) => (i === indice ? { ...foto, [campo]: valor } : foto)),
+    );
+  }
+
+  async function sincronizarFuentes(
+    supabase: ReturnType<typeof createClient>,
+    piezaId: string,
+    lista: FuenteFormulario[],
+  ) {
+    const utiles = lista
+      .map((fuente, indice) => ({
+        ...fuente,
+        descripcion: fuente.descripcion.trim(),
+        orden: fuente.orden ?? indice,
+      }))
+      .filter((fuente) => fuente.descripcion !== "");
+
+    const { error: errorBorrar } = await supabase
+      .from("fuentes")
+      .delete()
+      .eq("pieza_id", piezaId);
+    if (errorBorrar) {
+      throw new Error(mensajeDesdeError(errorBorrar));
+    }
+
+    if (utiles.length === 0) return;
+
+    const filas = utiles.map((fuente) => ({
+      pieza_id: piezaId,
+      descripcion: fuente.descripcion,
+      url: textoONull(fuente.url),
+      fecha: textoONull(fuente.fecha),
+      orden: fuente.orden,
+      publica: fuente.publica,
+      verificada_por_segunda_via: fuente.verificada_por_segunda_via,
+    }));
+
+    const { error: errorInsertar } = await supabase.from("fuentes").insert(filas);
+    if (errorInsertar) {
+      throw new Error(mensajeDesdeError(errorInsertar));
+    }
   }
 
   async function onAudio(file: File | null) {
@@ -299,6 +444,14 @@ export function FormularioPieza({ pieza, userId, rol }: Props) {
           .data.publicUrl;
       }
 
+      const galeriaGuardar = galeria
+        .map((foto) => ({
+          url: foto.url.trim(),
+          pie: textoONull(foto.pie ?? ""),
+        }))
+        .filter((foto) => foto.url !== "")
+        .map((foto) => (foto.pie ? { url: foto.url, pie: foto.pie } : { url: foto.url }));
+
       const contenido = {
         titulo: titulo.trim(),
         seccion,
@@ -311,6 +464,9 @@ export function FormularioPieza({ pieza, userId, rol }: Props) {
         duracion: siguienteDuracion,
         vinculo,
         transparencia: textoONull(transparencia),
+        cita_texto: textoONull(citaTexto),
+        cita_fuente: textoONull(citaFuente),
+        galeria: galeriaGuardar,
       };
 
       if (esNueva) {
@@ -336,6 +492,8 @@ export function FormularioPieza({ pieza, userId, rol }: Props) {
           throw new Error(mensajeDesdeError(fallo));
         }
       }
+
+      await sincronizarFuentes(supabase, id, fuentes);
 
       if (quiereRevision) {
         const { error: fallo } = await supabase.rpc("cambiar_estado", {
@@ -447,8 +605,8 @@ export function FormularioPieza({ pieza, userId, rol }: Props) {
         </select>
       </label>
       <p className="aviso">
-        Empezamos por noticia: lleva foto 3:2 y pregón. La galería entra
-        después.
+        Toda noticia lleva foto 3:2 y pregón. Abajo puedes sumar galería, cita
+        destacada y fuentes (públicas o solo de redacción).
       </p>
 
       <label>
@@ -510,6 +668,188 @@ export function FormularioPieza({ pieza, userId, rol }: Props) {
           El pie es obligatorio si hay foto. No recortamos a 3:2: si no calza,
           se rechaza.
         </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Cita destacada</legend>
+        <label>
+          Texto de la cita
+          <textarea
+            name="cita_texto"
+            rows={3}
+            value={citaTexto}
+            disabled={bloqueado}
+            onChange={(evento) => setCitaTexto(evento.target.value)}
+          />
+        </label>
+        <label>
+          Atribución (quién lo dijo y dónde)
+          <input
+            type="text"
+            name="cita_fuente"
+            value={citaFuente}
+            disabled={bloqueado}
+            onChange={(evento) => setCitaFuente(evento.target.value)}
+          />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Galería (URLs y pie)</legend>
+        {galeria.length === 0 ? (
+          <p className="aviso">Sin fotos extra. Agrega filas si hace falta.</p>
+        ) : null}
+        {galeria.map((foto, indice) => (
+          <div className="fila-galeria" key={`galeria-${indice}`}>
+            <label>
+              URL de la foto
+              <input
+                type="url"
+                value={foto.url}
+                disabled={bloqueado}
+                onChange={(evento) =>
+                  actualizarFotoGaleria(indice, "url", evento.target.value)
+                }
+              />
+            </label>
+            <label>
+              Pie
+              <input
+                type="text"
+                value={foto.pie ?? ""}
+                disabled={bloqueado}
+                onChange={(evento) =>
+                  actualizarFotoGaleria(indice, "pie", evento.target.value)
+                }
+              />
+            </label>
+            {readonly ? null : (
+              <button
+                className="boton boton-secundario"
+                type="button"
+                disabled={bloqueado}
+                onClick={() => quitarFotoGaleria(indice)}
+              >
+                Quitar foto
+              </button>
+            )}
+          </div>
+        ))}
+        {readonly ? null : (
+          <button
+            className="boton boton-secundario"
+            type="button"
+            disabled={bloqueado}
+            onClick={agregarFotoGaleria}
+          >
+            Agregar foto a la galería
+          </button>
+        )}
+      </fieldset>
+
+      <fieldset>
+        <legend>Fuentes</legend>
+        <p className="aviso">
+          Marca «pública» solo lo que puede ir en «De dónde salió». La
+          verificación por segunda vía es interna.
+        </p>
+        {fuentes.map((fuente) => (
+          <section className="fila-fuente" key={fuente.clave} aria-label="Fuente">
+            <label>
+              Texto (lo que ve el lector si es pública)
+              <textarea
+                rows={2}
+                value={fuente.descripcion}
+                disabled={bloqueado}
+                onChange={(evento) =>
+                  actualizarFuente(fuente.clave, {
+                    descripcion: evento.target.value,
+                  })
+                }
+              />
+            </label>
+            <label>
+              URL (opcional)
+              <input
+                type="url"
+                value={fuente.url}
+                disabled={bloqueado}
+                onChange={(evento) =>
+                  actualizarFuente(fuente.clave, { url: evento.target.value })
+                }
+              />
+            </label>
+            <label>
+              Fecha de la fuente (opcional)
+              <input
+                type="date"
+                value={fuente.fecha}
+                disabled={bloqueado}
+                onChange={(evento) =>
+                  actualizarFuente(fuente.clave, { fecha: evento.target.value })
+                }
+              />
+            </label>
+            <label>
+              Orden
+              <input
+                type="number"
+                min={0}
+                value={fuente.orden}
+                disabled={bloqueado}
+                onChange={(evento) =>
+                  actualizarFuente(fuente.clave, {
+                    orden: Number(evento.target.value) || 0,
+                  })
+                }
+              />
+            </label>
+            <label className="cheque">
+              <input
+                type="checkbox"
+                checked={fuente.publica}
+                disabled={bloqueado}
+                onChange={(evento) =>
+                  actualizarFuente(fuente.clave, { publica: evento.target.checked })
+                }
+              />
+              Fuente pública
+            </label>
+            <label className="cheque">
+              <input
+                type="checkbox"
+                checked={fuente.verificada_por_segunda_via}
+                disabled={bloqueado}
+                onChange={(evento) =>
+                  actualizarFuente(fuente.clave, {
+                    verificada_por_segunda_via: evento.target.checked,
+                  })
+                }
+              />
+              Verificada por segunda vía (interno)
+            </label>
+            {readonly ? null : (
+              <button
+                className="boton boton-secundario"
+                type="button"
+                disabled={bloqueado}
+                onClick={() => quitarFuente(fuente.clave)}
+              >
+                Quitar fuente
+              </button>
+            )}
+          </section>
+        ))}
+        {readonly ? null : (
+          <button
+            className="boton boton-secundario"
+            type="button"
+            disabled={bloqueado}
+            onClick={agregarFuente}
+          >
+            Agregar fuente
+          </button>
+        )}
       </fieldset>
 
       <fieldset>
