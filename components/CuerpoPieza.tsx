@@ -1,3 +1,5 @@
+import { parsearImagenCuerpo } from "@/lib/cuerpoImagen";
+
 type Props = {
   texto: string;
 };
@@ -18,6 +20,23 @@ export function CuerpoPieza({ texto }: Props) {
         <blockquote key={indice}>
           <p>{bloque.slice(1, -1)}</p>
         </blockquote>
+      );
+    }
+
+    const imagen = parsearImagenCuerpo(bloque);
+    if (imagen) {
+      const textoAlternativo = imagen.pie || "";
+      return (
+        <figure key={indice} className="cuerpo-figura">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imagen.url}
+            alt={textoAlternativo}
+            loading="lazy"
+            decoding="async"
+          />
+          {imagen.pie ? <figcaption>{imagen.pie}</figcaption> : null}
+        </figure>
       );
     }
 
