@@ -1,6 +1,12 @@
 import { ListadoSeccion } from "@/components/ListadoSeccion";
 
-export const metadata = { title: "Gente" };
+import { metadatosRuta } from "@/lib/seo";
+
+export const metadata = metadatosRuta({
+  title: "Gente",
+  description: "Perfiles y voces de quienes hacen Palenque.",
+  path: "/gente/",
+});
 export const revalidate = 120;
 
 export default function Gente() {

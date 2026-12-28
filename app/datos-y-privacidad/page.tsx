@@ -2,11 +2,14 @@ import { EnlaceCanal } from "@/components/EnlaceCanal";
 import { PaginaFija } from "@/components/PaginaFija";
 import { CORREO_NOTICIAS } from "@/lib/site";
 
-export const metadata = {
+import { metadatosRuta } from "@/lib/seo";
+
+export const metadata = metadatosRuta({
   title: "Datos y privacidad",
   description:
     "Qué datos guarda El Chakero, para qué, por cuánto tiempo y cómo pedir su eliminación, según la Ley 1581 de 2012.",
-};
+  path: "/datos-y-privacidad/",
+});
 
 export default function DatosYPrivacidad() {
   return (

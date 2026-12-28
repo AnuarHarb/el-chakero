@@ -2,6 +2,9 @@ export const NOMBRE = "El Chakero";
 
 export const DOMINIO = "elchakero.com";
 
+/** URL canónica del sitio publicado (sitemap, canonical, JSON-LD). */
+export const CANONICAL_ORIGIN = "https://www.elchakero.com";
+
 /** Canal oficial. Si Vercel deja NEXT_PUBLIC_WHATSAPP_CHANNEL vacío, esto es el href. */
 export const CANAL_WHATSAPP_RESPALDO =
   "https://whatsapp.com/channel/0029Vb8FvlmLI8YeFZWwIs23";

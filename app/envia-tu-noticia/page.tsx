@@ -2,11 +2,14 @@ import Link from "next/link";
 import { EnlaceCanal } from "@/components/EnlaceCanal";
 import { PaginaFija } from "@/components/PaginaFija";
 
-export const metadata = {
+import { metadatosRuta } from "@/lib/seo";
+
+export const metadata = metadatosRuta({
   title: "Envía tu noticia",
   description:
     "Si vio o oyó algo en Palenque, cuéntelo. El equipo verifica. Un aporte no se publica solo.",
-};
+  path: "/envia-tu-noticia/",
+});
 
 export default function EnviaTuNoticia() {
   return (

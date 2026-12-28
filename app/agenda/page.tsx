@@ -3,7 +3,13 @@ import { SitioShell } from "@/components/SitioShell";
 import { cargarAgenda } from "@/lib/contenido";
 import { fechaCorta } from "@/lib/fecha";
 
-export const metadata = { title: "Agenda" };
+import { metadatosRuta } from "@/lib/seo";
+
+export const metadata = metadatosRuta({
+  title: "Agenda",
+  description: "Eventos y convocatorias en San Basilio de Palenque.",
+  path: "/agenda/",
+});
 export const revalidate = 120;
 
 export default async function Agenda() {

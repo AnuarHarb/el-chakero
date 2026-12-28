@@ -6,8 +6,17 @@ import {
   supabaseUrl,
 } from "./config";
 
+function hostCanonico(request: NextRequest): boolean {
+  const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  return host === "www.elchakero.com" || host === "elchakero.com";
+}
+
 export async function updateSession(request: NextRequest) {
   const response = NextResponse.next({ request });
+
+  if (!hostCanonico(request)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   if (!isSupabaseConfigured()) {
     return response;

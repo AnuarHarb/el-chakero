@@ -1,6 +1,12 @@
 import { ListadoSeccion } from "@/components/ListadoSeccion";
 
-export const metadata = { title: "Cultura" };
+import { metadatosRuta } from "@/lib/seo";
+
+export const metadata = metadatosRuta({
+  title: "Cultura",
+  description: "Cultura palenquera, festivales y expresiones del pueblo.",
+  path: "/cultura/",
+});
 export const revalidate = 120;
 
 export default function Cultura() {

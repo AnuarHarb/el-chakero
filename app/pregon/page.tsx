@@ -6,7 +6,13 @@ import { cargarPregones } from "@/lib/contenido";
 import { fechaCorta } from "@/lib/fecha";
 import { LLAMADO_PREGON } from "@/lib/site";
 
-export const metadata = { title: "Pregón" };
+import { metadatosRuta } from "@/lib/seo";
+
+export const metadata = metadatosRuta({
+  title: "Pregón",
+  description: "Archivo de pregones de El Chakero en audio.",
+  path: "/pregon/",
+});
 export const revalidate = 120;
 
 export default async function PregonArchivo() {

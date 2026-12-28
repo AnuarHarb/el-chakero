@@ -12,5 +12,6 @@ export function fechaCorta(iso: string | Date): string {
   return new Intl.DateTimeFormat("es-CO", {
     day: "numeric",
     month: "long",
+    year: "numeric",
   }).format(fecha);
 }
