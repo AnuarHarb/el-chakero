@@ -84,11 +84,11 @@ export default async function Articulo({ params }: Props) {
           ) : null}
           {pieza.galeria && pieza.galeria.length > 0 ? (
             <section className="galeria" aria-label="Más fotos">
-              {pieza.galeria.map((foto) => (
-                <figure key={foto.url}>
+              {pieza.galeria.map((foto, indice) => (
+                <figure key={`${foto.url}-${indice}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={foto.url} alt={foto.pie} />
-                  <figcaption>{foto.pie}</figcaption>
+                  <img src={foto.url} alt={foto.pie ?? pieza.titulo} />
+                  {foto.pie ? <figcaption>{foto.pie}</figcaption> : null}
                 </figure>
               ))}
             </section>
@@ -99,13 +99,21 @@ export default async function Articulo({ params }: Props) {
             <footer className="fuentes">
               <h2>De dónde salió</h2>
               <ul>
-                {pieza.fuentes.map((fuente) => (
-                  <li key={fuente.url}>
-                    <a href={fuente.url} rel="noopener noreferrer">
-                      {fuente.texto}
-                    </a>
-                  </li>
-                ))}
+                {pieza.fuentes.map((fuente, indice) => {
+                  const clave = fuente.id ?? fuente.url ?? `fuente-${indice}`;
+                  const enlace = fuente.url?.trim();
+                  return (
+                    <li key={clave}>
+                      {enlace ? (
+                        <a href={enlace} rel="noopener noreferrer">
+                          {fuente.texto}
+                        </a>
+                      ) : (
+                        fuente.texto
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </footer>
           ) : null}

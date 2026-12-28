@@ -33,7 +33,7 @@ export type Estado = (typeof ESTADOS)[number];
 export type EstadoAlta = (typeof ESTADOS_ALTA)[number];
 
 export const COLUMNAS_PIEZA =
-  "id, slug, titulo, seccion, formato, entradilla, cuerpo, foto_url, pie_foto, audio_url, duracion, transparencia, vinculo, estado, fecha_publicacion, motivo_retiro, autor_id, asignada_a, creado_en, actualizado_en";
+  "id, slug, titulo, seccion, formato, entradilla, cuerpo, foto_url, pie_foto, audio_url, duracion, transparencia, vinculo, estado, fecha_publicacion, motivo_retiro, cita_texto, cita_fuente, galeria, autor_id, asignada_a, creado_en, actualizado_en";
 
 export type Pieza = {
   id: string;
@@ -52,6 +52,9 @@ export type Pieza = {
   estado: Estado;
   fecha_publicacion: string | null;
   motivo_retiro: string | null;
+  cita_texto: string | null;
+  cita_fuente: string | null;
+  galeria: { url: string; pie?: string }[];
   autor_id: string;
   asignada_a: string | null;
   creado_en: string;
@@ -71,4 +74,7 @@ export type CamposPieza = {
   audio_url?: string | null;
   duracion?: string | null;
   motivo_retiro?: string | null;
+  cita_texto?: string | null;
+  cita_fuente?: string | null;
+  galeria?: { url: string; pie?: string }[] | null;
 };

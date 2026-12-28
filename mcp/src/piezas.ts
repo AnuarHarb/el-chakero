@@ -25,6 +25,9 @@ const CAMPOS_ESCRITURA = [
   "audio_url",
   "duracion",
   "motivo_retiro",
+  "cita_texto",
+  "cita_fuente",
+  "galeria",
 ] as const satisfies readonly (keyof CamposPieza)[];
 
 export class ErrorPieza extends Error {
@@ -47,7 +50,7 @@ export function payloadEscritura(campos: CamposPieza): Record<string, unknown> {
     if (!Object.hasOwn(campos, clave)) continue;
     const valor = campos[clave];
     if (valor === undefined) continue;
-    if (clave === "vinculo") {
+    if (clave === "vinculo" || clave === "galeria") {
       fila[clave] = valor;
       continue;
     }
