@@ -889,6 +889,24 @@ textarea:focus-visible {
   margin-top: var(--s-2);
 }
 
+.articulo figure.cuerpo-figura {
+  margin: var(--s-8) 0;
+}
+
+.articulo figure.cuerpo-figura img {
+  width: 100%;
+  height: auto;
+  max-height: min(70vh, 42rem);
+  aspect-ratio: unset;
+  object-fit: contain;
+  background: var(--ceniza);
+}
+
+.articulo figure.cuerpo-figura figcaption {
+  max-width: var(--medida);
+  line-height: 1.45;
+}
+
 .articulo .galeria {
   display: grid;
   grid-template-columns: 1fr 1fr;

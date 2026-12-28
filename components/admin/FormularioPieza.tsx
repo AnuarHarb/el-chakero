@@ -631,7 +631,9 @@ export function FormularioPieza({
         />
       </label>
       <p className="aviso">
-        Párrafos. Separa uno de otro con una línea en blanco.
+        Párrafos. Separa uno de otro con una línea en blanco. Foto en el texto:{" "}
+        <code>![pie de foto](https://…)</code> en su propia línea (línea en
+        blanco antes y después).
       </p>
 
       <fieldset>
