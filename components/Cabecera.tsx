@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { fechaDelDia } from "@/lib/fecha";
-import { SECCIONES } from "@/lib/site";
+import {
+  ENLACES_CABECERA_ESCRITORIO,
+  ENLACES_MENU_MOVIL,
+} from "@/lib/diseno/navegacion";
 import { Logo } from "./Logo";
 import { MenuMovil } from "./MenuMovil";
 
@@ -8,20 +11,10 @@ type Props = {
   seccionActiva?: string;
 };
 
-const ENLACES = [
-  { href: "/", slug: "portada", etiqueta: "Portada" },
-  ...SECCIONES.map((seccion) => ({
-    href: `/${seccion.slug}/`,
-    slug: seccion.slug,
-    etiqueta: seccion.etiqueta,
-  })),
-  { href: "/agenda/", slug: "agenda", etiqueta: "Agenda" },
-];
-
-function Enlaces({ seccionActiva }: Props) {
+function EnlacesEscritorio({ seccionActiva }: Props) {
   return (
     <>
-      {ENLACES.map((enlace) => (
+      {ENLACES_CABECERA_ESCRITORIO.map((enlace) => (
         <Link
           key={enlace.slug}
           href={enlace.href}
@@ -35,6 +28,8 @@ function Enlaces({ seccionActiva }: Props) {
 }
 
 export function Cabecera({ seccionActiva = "portada" }: Props) {
+  const hoy = new Date().toISOString().slice(0, 10);
+
   return (
     <header className="cabecera">
       <div className="cabecera-marca">
@@ -44,11 +39,11 @@ export function Cabecera({ seccionActiva = "portada" }: Props) {
         </p>
       </div>
       <nav className="nav-escritorio" aria-label="Secciones">
-        <Enlaces seccionActiva={seccionActiva} />
+        <EnlacesEscritorio seccionActiva={seccionActiva} />
       </nav>
-      <MenuMovil enlaces={ENLACES} seccionActiva={seccionActiva} />
-      <p className="fecha">
-        <time dateTime={new Date().toISOString().slice(0, 10)}>{fechaDelDia()}</time>
+      <MenuMovil enlaces={ENLACES_MENU_MOVIL} seccionActiva={seccionActiva} />
+      <p className="cabecera-fecha">
+        <time dateTime={hoy}>{fechaDelDia()}</time>
       </p>
     </header>
   );

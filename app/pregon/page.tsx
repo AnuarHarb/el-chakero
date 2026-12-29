@@ -19,7 +19,7 @@ export default async function PregonArchivo() {
   const piezas = await cargarPregones();
 
   return (
-    <SitioShell>
+    <SitioShell seccionActiva="pregon">
       <main>
         <div className="doc bloque">
           <h1>Pregón</h1>

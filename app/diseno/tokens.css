@@ -1,0 +1,102 @@
+/* Capa de tokens — paleta cruda, semántica, tipografía, espaciado, radios y sombras. */
+
+:root {
+  /* Paleta */
+  --color-pechiche: #1c1512;
+  --color-papel: #ffffff;
+  --color-pregon: #f5b800;
+  --color-tierra: #b5311c;
+  --color-arroyo: #1d4f91;
+  --color-sabana: #2e6b4e;
+  --color-humo: #6b625c;
+  --color-ceniza: #ede9e3;
+  --color-papel-sobre-oscuro: rgb(255 255 255 / 0.92);
+
+  /* Alias históricos (compatibilidad) */
+  --pechiche: var(--color-pechiche);
+  --papel: var(--color-papel);
+  --pregon: var(--color-pregon);
+  --tierra: var(--color-tierra);
+  --arroyo: var(--color-arroyo);
+  --sabana: var(--color-sabana);
+  --humo: var(--color-humo);
+  --ceniza: var(--color-ceniza);
+
+  /* Roles semánticos */
+  --color-fondo: var(--color-papel);
+  --color-texto: var(--color-pechiche);
+  --color-texto-secundario: var(--color-humo);
+  --color-texto-inverso: var(--color-papel);
+  --color-enlace: var(--color-arroyo);
+  --color-borde: var(--color-ceniza);
+  --color-borde-fuerte: var(--color-pechiche);
+  --color-acento: var(--color-pregon);
+  --color-foco: var(--color-pregon);
+  --color-peligro: var(--color-tierra);
+
+  /* Tipografía */
+  --font-display: "Big Shoulders Variable", "Big Shoulders", "Arial Narrow", sans-serif;
+  --font-cuerpo: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next",
+    system-ui, sans-serif;
+  --display: var(--font-display);
+  --texto: var(--font-cuerpo);
+
+  --peso-cuerpo: 400;
+  --peso-ui: 600;
+  --peso-titular: 800;
+
+  --leading-cuerpo: 1.55;
+  --leading-lectura: 1.65;
+  --leading-ui: 1.35;
+  --leading-titular: 0.95;
+
+  --opsz-display-grande: 72;
+  --opsz-display-medio: 40;
+  --opsz-ui: 20;
+  --opsz-ui-chico: 16;
+
+  --t-12: 0.75rem;
+  --t-14: 0.875rem;
+  --t-16: 1rem;
+  --t-17: 1.0625rem;
+  --t-21: 1.3125rem;
+  --t-28: 1.75rem;
+  --t-40: 2.5rem;
+  --t-56: 3.5rem;
+  --t-80: 5rem;
+  --t-112: 7rem;
+
+  /* Espaciado (escala 4px) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-12: 3rem;
+  --s-16: 4rem;
+  --s-24: 6rem;
+
+  --medida: 66ch;
+  --ancho: 1120px;
+  --toque-min: 44px;
+
+  /* Radios */
+  --radio-xs: 2px;
+  --radio-sm: 4px;
+  --radio-md: 8px;
+  --radio-pill: 999px;
+
+  /* Sombras (solo donde aportan jerarquía; portada liviana) */
+  --sombra-suave: 0 1px 3px rgb(28 21 18 / 0.06);
+  --sombra-media: 0 4px 14px rgb(28 21 18 / 0.1);
+
+  /* Breakpoints de referencia (usar en @media; valor documentado) */
+  --bp-movil-max: 819px;
+  --bp-tablet: 820px;
+  --bp-escritorio: 1120px;
+
+  /* Duraciones */
+  --duracion-rapida: 0.15s;
+  --duracion-panel: 0.2s;
+}
