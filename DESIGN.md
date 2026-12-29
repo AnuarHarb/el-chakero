@@ -50,7 +50,7 @@ Periódico digital de San Basilio de Palenque. Identidad seria, cálida y caribe
 ### Cabecera y menú móvil
 
 - **Escritorio:** logo + lema, nav horizontal (`.nav-escritorio` únicamente — nunca estilos de `.cabecera nav` genéricos que afecten el drawer).
-- **Mobile (≤820px):** una sola fila, logo a `--t-28` (sin achicar más) y botón «Secciones» ≥44px a la derecha; lema y fecha ocultas (`display: none`).
+- **Mobile (≤820px):** una sola fila (`grid-template-areas: "marca menu"`), logo a la izquierda (`--t-28`) y botón en `grid-area: menu` (no `nav`, que lo mandaba a fila implícita); lema y fecha ocultas.
 - **Sticky:** `.cabecera-envoltorio` (`position: sticky; top: 0`) para no tapar lectura con barra delgada (~56px).
 - **Drawer:** portal en `document.body` (`.menu-movil-capas`), overlay, panel `92vw` / `100dvh` + safe-area, lista vertical (`.menu-movil-lista` + `.menu-movil-enlace`), bloqueo de scroll en `html.menu-movil-bloqueado`, Escape, foco atrapado, cierre devuelve foco al botón.
 - **Enlaces móvil:** orden en `lib/diseno/navegacion.ts`; pie con WhatsApp y boletín/envía noticia.

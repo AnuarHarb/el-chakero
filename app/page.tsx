@@ -62,10 +62,11 @@ export default async function Portada() {
                     </div>
                   ) : null}
                 </div>
-                {resto.length > 0 ? <MasNoticias piezas={resto} /> : null}
               </>
             )}
           </section>
+
+          {resto.length > 0 ? <MasNoticias piezas={resto} /> : null}
 
           <RecorridoSecciones ultimaPorSeccion={ultimaPorSeccion} />
 
