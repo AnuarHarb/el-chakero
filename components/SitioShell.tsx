@@ -9,8 +9,10 @@ type Props = {
 export function SitioShell({ seccionActiva, children }: Props) {
   return (
     <>
-      <div className="doc">
-        <Cabecera seccionActiva={seccionActiva} />
+      <div className="cabecera-envoltorio">
+        <div className="doc">
+          <Cabecera seccionActiva={seccionActiva} />
+        </div>
       </div>
       {children}
       <Pie />
